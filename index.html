@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Antrenman">
+<title>Antrenman — Harun Karagöz</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%232563eb'/%3E%3Cg fill='white'%3E%3Crect x='22' y='78' width='20' height='24' rx='5'/%3E%3Crect x='30' y='68' width='14' height='44' rx='5'/%3E%3Crect x='138' y='78' width='20' height='24' rx='5'/%3E%3Crect x='136' y='68' width='14' height='44' rx='5'/%3E%3Crect x='44' y='84' width='92' height='12' rx='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cg fill='white'%3E%3Crect x='3' y='13' width='4' height='6' rx='1.5'/%3E%3Crect x='5' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='24' y='13' width='4' height='6' rx='1.5'/%3E%3Crect x='24' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='8' y='14.5' width='16' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface2: #f0f0eb;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1a1a1a;
+    --text2: #666;
+    --text3: #aaa;
+    --accent: #2563eb;
+    --accent-dim: rgba(37,99,235,0.1);
+    --green: #16a34a;
+    --green-dim: rgba(22,163,74,0.1);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  .header {
+    padding: 56px 20px 20px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .header p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .reset-btn {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .reset-btn:active { opacity: 0.7; }
+
+  .progress-wrap { margin-top: 4px; }
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-fill.done { background: var(--green); }
+  .progress-txt {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .day-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.2s;
+    line-height: 1;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .content { padding: 16px 16px 0; }
+
+  .day-title {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    margin-bottom: 2px;
+  }
+
+  .day-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stretch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stretch-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .exercise-card.has-checked { border-color: rgba(37,99,235,0.3); }
+  .exercise-card.all-done { border-color: rgba(22,163,74,0.35); }
+
+  .ex-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    gap: 10px;
+  }
+
+  .ex-left { flex: 1; min-width: 0; }
+
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .ex-note {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+  }
+
+  .ex-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 5px;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .ex-video:active { opacity: 0.6; }
+
+  .ex-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .ex-badge {
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .super-badge {
+    font-size: 11px;
+    color: #b45309;
+    background: rgba(245,158,11,0.12);
+    padding: 3px 8px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+
+  .arrow {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text3);
+    font-size: 11px;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .arrow.open { transform: rotate(180deg); }
+
+  .ex-body {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    background: #fafaf8;
+  }
+
+  .set-header-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 80px 36px;
+    gap: 8px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  .set-header-row span {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .set-header-row span:last-child { text-align: center; }
+  .set-header-row span:nth-child(3) { text-align: center; }
+
+  .set-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 80px 36px;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    transition: opacity 0.2s;
+  }
+
+  .set-row:last-child { border-bottom: none; }
+  .set-row.done-row { opacity: 0.45; }
+
+  .set-num {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .set-reps {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  .set-weight {
+    width: 100%;
+    height: 34px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    text-align: center;
+    color: var(--text);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .set-weight:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  .set-weight::placeholder { color: var(--text3); }
+
+  .set-weight::-webkit-outer-spin-button,
+  .set-weight::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .set-done-btn {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin: 0 auto;
+  }
+
+  .set-done-btn:active { transform: scale(0.92); }
+
+  .set-done-btn.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .check-svg { display: none; }
+  .set-done-btn.checked .check-svg { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Antrenman</h1>
+        <p id="prog-txt">0 / 0 set</p>
+      </div>
+      <button class="reset-btn" onclick="resetDay()">Sıfırla</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-tabs" id="dayTabs"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+const DAYS = [
+  {
+    label: "Gün 1",
+    title: "Push Day",
+    sub: "Göğüs · Omuz · Triceps",
+    exercises: [
+      { name: "Stretching", isStretch: true },
+      { name: "Smith Machine Incline Press", note: "1 set ısınma", badge: "4 set", sets: [
+        "20 tekrar",
+        "20 tekrar",
+        "8-12 tekrar (tükeniş)",
+        "8-12 tekrar"
+      ]},
+      { name: "Decline Press Machine veya Bar", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar (ağırlık arttırmalı)",
+        "10-15 tekrar"
+      ]},
+      { name: "Incline DB Fly", badge: "3 set", sets: [
+        "10-15 tekrar",
+        "10-15 tekrar",
+        "10-15 tekrar"
+      ]},
+      { name: "DB Lateral Raise", badge: "3 set", sets: [
+        "10-15 tekrar, son 5 tekrar tepede 2sn tut",
+        "10-15 tekrar",
+        "15-20 tekrar (ağırlık azaltılabilir)"
+      ]},
+      { name: "Cable Crossover", badge: "2 set", sets: [
+        "Max tekrar (ort. 15-20)",
+        "Max tekrar (ort. 15-20)"
+      ]},
+      { name: "Smith Machine Close Grip Bench Press", note: "Son 5 tekrar kısa kısa", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "15-20 tekrar",
+        "15-20 tekrar"
+      ]},
+      { name: "V Bar Triceps Pushdown", badge: "3 set", sets: [
+        "20-25 tekrar (hafif kg, yavaş)",
+        "10-15 tekrar",
+        "10-15 tekrar"
+      ]},
+      { name: "EZ Bar Lying Triceps Extension", note: "Son set hafif kg, 20+ tekrar hedefle", badge: "3 set", sets: [
+        "10-15 tekrar",
+        "10-15 tekrar",
+        "Max tekrar (20+ hedef)"
+      ]},
+      { name: "Seated Calf Raise", note: "10 V · 10 ters V · 10 düz", badge: "2 set", sets: [
+        "30 tekrar (10+10+10)",
+        "30 tekrar (10+10+10)"
+      ]},
+      { name: "Cable Crunch", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "15-20 tekrar",
+        "15-20 tekrar"
+      ]},
+      { name: "Stretching", note: "Bitiş · 10 dakika", isStretch: true }
+    ]
+  },
+  {
+    label: "Gün 2",
+    title: "Pull Day",
+    sub: "Sırt · Biceps",
+    exercises: [
+      { name: "Stretching", isStretch: true },
+      { name: "Pullover", note: "1 set ısınma · kontrollü kilo", badge: "2 set", sets: [
+        "20-25 tekrar",
+        "20-25 tekrar"
+      ]},
+      { name: "T Bar Row", note: "Omuz genişliği tutuş", badge: "3 set", sets: [
+        "10-15 tekrar",
+        "8-12 tekrar (tükeniş)",
+        "20 tekrar (back off, ağırlık düş)"
+      ]},
+      { name: "Seated Row", note: "Son 2 set halat aparatı", video: "https://www.youtube.com/results?search_query=Cable+Seated+Floor+Row+with+Rope", badge: "4 set", sets: [
+        "10-15 tekrar",
+        "10-15 tekrar",
+        "15-20 tekrar (halat)",
+        "15-20 tekrar (halat)"
+      ]},
+      { name: "Reverse Vertical Row", note: "Son tekrar sık, 5sn bekle", video: "https://www.youtube.com/results?search_query=Lever+Reverse+Grip+Vertical+Row", badge: "3 set", sets: [
+        "10-15 tekrar",
+        "10-15 tekrar",
+        "10-15 tekrar"
+      ]},
+      { name: "Rack Pull Smith Machine", badge: "3 set", sets: [
+        "6-10 tekrar (ağırlık arttırmalı)",
+        "6-10 tekrar (ağırlık arttırmalı)",
+        "6-10 tekrar (ağırlık arttırmalı)"
+      ]},
+      { name: "Hyperextension", note: "Esnemeli", badge: "1 set", sets: [
+        "25-30 tekrar"
+      ]},
+      { name: "Face Pull", note: "Son 5 tekrar kısa · son tekrar sık 10sn bekle", video: "https://www.youtube.com/results?search_query=Face+Pull+exercise+technique", badge: "3 set", sets: [
+        "20 tekrar",
+        "20 tekrar",
+        "20 tekrar"
+      ]},
+      { name: "Preacher Curl Dumbbell", badge: "3 set", sets: [
+        "20 tekrar",
+        "10-15 tekrar (ağırlık arttır)",
+        "6-10 tekrar, tepede 3sn sık bekle"
+      ]},
+      { name: "Barbell Curl Z Bar", note: "Örn: 20kg → 12.5kg → 7.5kg → 5kg (her biri 8-10, son max)", badge: "1 set", isDrop: true, sets: [
+        "4'lü drop set"
+      ]},
+      { name: "Stretching", note: "Bitiş", isStretch: true }
+    ]
+  },
+  {
+    label: "Gün 3",
+    title: "Legs",
+    sub: "Bacak",
+    exercises: [
+      { name: "Stretching", isStretch: true },
+      { name: "Squat Smith Machine", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar (ağırlık arttır)",
+        "10-15 tekrar"
+      ]},
+      { name: "Leg Extension", note: "Son set 1 dk kontrollü, normal tempo", badge: "4 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar (ağırlık arttır)",
+        "8-12 tekrar, son tekrar 10sn bekle",
+        "1 dk boyunca (kontrollü ağırlık)"
+      ]},
+      { name: "Leg Curl", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar, son tekrar 10sn bekle",
+        "10-15 tekrar, son tekrar 10sn bekle"
+      ]},
+      { name: "Adductor Machine", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar",
+        "10-15 tekrar"
+      ]},
+      { name: "Abductor Machine", badge: "3 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar",
+        "10-15 tekrar"
+      ]},
+      { name: "Seated Calf Raise", note: "10 V · 10 ters V · 10 düz", badge: "4 set", sets: [
+        "30 tekrar (10+10+10)",
+        "30 tekrar (10+10+10)",
+        "30 tekrar (10+10+10)",
+        "30 tekrar (10+10+10)"
+      ]},
+      { name: "Stretching", note: "Bitiş", isStretch: true }
+    ]
+  },
+  {
+    label: "Gün 4",
+    title: "Shoulder Day",
+    sub: "Omuz · Triceps · Biceps · Karın",
+    exercises: [
+      { name: "Lateral Raise", note: "1 set ısınma", video: "https://youtube.com/shorts/sqkjMK0esD0", badge: "3 set", sets: [
+        "10-15 tekrar",
+        "10-15 tekrar, tepede 2sn tut",
+        "15-20 tekrar (back off set)"
+      ]},
+      { name: "Shoulder Press", note: "Süper set — DB Front Raise ile birlikte", video: "https://www.youtube.com/results?search_query=Smith+Machine+Shoulder+Press", badge: "2 set", isSuper: true, sets: [
+        "10-15 tekrar",
+        "10-15 tekrar (ağırlık arttır)"
+      ]},
+      { name: "DB Front Raise", note: "Süper set · sağ-sol tek tek · son set çift kol", video: "https://www.youtube.com/results?search_query=Dumbbell+Seated+Alternate+Front+Raise", badge: "3 set", isSuper: true, sets: [
+        "15 tekrar (tek tek)",
+        "15 tekrar (tek tek)",
+        "20 tekrar (çift kol)"
+      ]},
+      { name: "Close Grip Shoulder Press", note: "Dirsekler kapalı, full range", video: "https://www.youtube.com/results?search_query=Lever+Shoulder+Press+Hammer+Grip", badge: "2 set", sets: [
+        "Min 15+ tekrar (kontrollü)",
+        "Min 15+ tekrar (kontrollü)"
+      ]},
+      { name: "DB Rear Deltoid", note: "Incline 60° eğilip sağ-sol tek tek", video: "https://www.youtube.com/results?search_query=Dumbbell+Rear+Delt+Row", badge: "2 set", sets: [
+        "15 tekrar",
+        "15 tekrar"
+      ]},
+      { name: "Rear Deltoid Machine (Reverse Fly)", badge: "2 set", sets: [
+        "15-20 tekrar",
+        "10-15 tekrar (ağırlık arttır)"
+      ]},
+      { name: "V Bar Triceps Pushdown", note: "Süper set — Preacher Curl ile birlikte", badge: "3 set", isSuper: true, sets: [
+        "20 tekrar",
+        "10-15 tekrar (ağırlık arttır)",
+        "6-10 tekrar, her tekrar 3sn sık, son 10sn bekle"
+      ]},
+      { name: "Preacher Curl", note: "Süper set — V Bar Pushdown ile birlikte", badge: "3 set", isSuper: true, sets: [
+        "20 tekrar",
+        "10-15 tekrar (ağırlık arttır)",
+        "6-10 tekrar, her tekrar 3sn sık, son 10sn bekle"
+      ]},
+      { name: "Leg Raises", note: "Süper set — Cable Crunch ile birlikte", badge: "5 set", isSuper: true, sets: [
+        "20 tekrar",
+        "20 tekrar",
+        "20 tekrar",
+        "20 tekrar",
+        "20 tekrar"
+      ]},
+      { name: "Cable Crunch", note: "Süper set — Leg Raises ile birlikte", badge: "3 set", isSuper: true, sets: [
+        "20 tekrar",
+        "20 tekrar",
+        "20 tekrar"
+      ]},
+      { name: "Stretching", note: "Bitiş", isStretch: true }
+    ]
+  }
+];
+
+let activeDay = 0;
+let openEx = new Set();
+let weights = {};
+let checked = {};
+
+function k(d,e,s){ return d+'_'+e+'_'+s; }
+
+function load(){
+  try {
+    const w = localStorage.getItem('hw'); if(w) weights = JSON.parse(w);
+    const c = localStorage.getItem('hc'); if(c) checked = JSON.parse(c);
+  } catch(e){}
+}
+
+function save(){
+  try {
+    localStorage.setItem('hw', JSON.stringify(weights));
+    localStorage.setItem('hc', JSON.stringify(checked));
+  } catch(e){}
+}
+
+function totalSets(){
+  let t=0,c=0;
+  DAYS[activeDay].exercises.forEach((ex,ei)=>{
+    if(!ex.isStretch && ex.sets){
+      ex.sets.forEach((_,si)=>{ t++; if(checked[k(activeDay,ei,si)]) c++; });
+    }
+  });
+  return {t,c};
+}
+
+function updateProgress(){
+  const {t,c} = totalSets();
+  const pct = t>0 ? Math.round(c/t*100) : 0;
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = pct+'%';
+  fill.className = 'progress-fill' + (pct===100?' done':'');
+  document.getElementById('prog-txt').textContent = c+' / '+t+' set tamamlandı';
+}
+
+function renderTabs(){
+  const el = document.getElementById('dayTabs');
+  el.innerHTML = '';
+  DAYS.forEach((d,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'tab'+(i===activeDay?' active':'');
+    btn.textContent = d.label;
+    btn.onclick = ()=>{ activeDay=i; openEx.clear(); renderTabs(); renderContent(); };
+    el.appendChild(btn);
+  });
+}
+
+function renderContent(){
+  const d = DAYS[activeDay];
+  let h = '<div class="day-title">'+d.title+'</div>';
+  h += '<div class="day-sub">'+d.sub+'</div>';
+
+  d.exercises.forEach((ex,ei)=>{
+    if(ex.isStretch){
+      h += '<div class="stretch-card"><div class="stretch-icon">🧘</div>';
+      h += '<span>'+ex.name+(ex.note?' — '+ex.note:'')+'</span></div>';
+      return;
+    }
+
+    const sets = ex.sets || [];
+    const totalS = sets.length;
+    const doneS = sets.filter((_,si)=>checked[k(activeDay,ei,si)]).length;
+    const allDone = totalS>0 && doneS===totalS;
+    const hasSome = doneS>0 && !allDone;
+    const isOpen = openEx.has(ei);
+
+    let cardClass = 'exercise-card';
+    if(allDone) cardClass += ' all-done';
+    else if(hasSome) cardClass += ' has-checked';
+
+    h += '<div class="'+cardClass+'">';
+    h += '<div class="ex-header" onclick="toggleEx('+ei+')">';
+    h += '<div class="ex-left">';
+    h += '<div class="ex-name">'+ex.name+'</div>';
+    if(ex.note) h += '<div class="ex-note">'+ex.note+'</div>';
+    if(ex.video) h += '<a class="ex-video" href="'+ex.video+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📹 Video</a>';
+    h += '</div>';
+    h += '<div class="ex-right">';
+    if(doneS>0) h += '<span style="font-size:11px;font-family:\'DM Mono\',monospace;color:'+(allDone?'#16a34a':'#888')+'">'+doneS+'/'+totalS+'</span>';
+    if(ex.badge) h += '<span class="ex-badge">'+ex.badge+'</span>';
+    h += '<span class="arrow'+(isOpen?' open':'')+'">▾</span>';
+    h += '</div></div>';
+
+    if(isOpen){
+      h += '<div class="ex-body">';
+      if(ex.isSuper) h += '<div class="super-badge">⚡ Süper set</div>';
+      if(ex.isDrop) h += '<div class="super-badge">⬇ Drop set</div>';
+      h += '<div class="set-header-row"><span>Set</span><span>Tekrar</span><span>Ağırlık</span><span>✓</span></div>';
+      sets.forEach((reps,si)=>{
+        const ck = checked[k(activeDay,ei,si)];
+        const wval = weights[k(activeDay,ei,si)] || '';
+        h += '<div class="set-row'+(ck?' done-row':'')+'">';
+        h += '<span class="set-num">'+(si+1)+'</span>';
+        h += '<span class="set-reps">'+reps+'</span>';
+        h += '<input class="set-weight" type="number" inputmode="decimal" placeholder="— kg" min="0" step="0.5" value="'+wval+'" onchange="saveW('+activeDay+','+ei+','+si+',this.value)" onclick="this.select()">';
+        h += '<button class="set-done-btn'+(ck?' checked':'')+ '" onclick="toggleCk('+activeDay+','+ei+','+si+')">';
+        h += '<svg class="check-svg" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        h += '</button></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+  });
+
+  document.getElementById('content').innerHTML = h;
+  updateProgress();
+}
+
+function toggleEx(ei){
+  if(openEx.has(ei)) openEx.delete(ei); else openEx.add(ei);
+  renderContent();
+}
+
+function saveW(d,e,s,v){
+  weights[k(d,e,s)] = v;
+  save();
+}
+
+function toggleCk(d,e,s){
+  const key2 = k(d,e,s);
+  if(checked[key2]) delete checked[key2]; else checked[key2]=true;
+  save();
+  renderContent();
+}
+
+function resetDay(){
+  if(!confirm('Bu günün verilerini sıfırlamak istiyor musun?')) return;
+  const d = DAYS[activeDay];
+  d.exercises.forEach((ex,ei)=>{
+    if(!ex.isStretch && ex.sets){
+      ex.sets.forEach((_,si)=>{
+        delete checked[k(activeDay,ei,si)];
+        delete weights[k(activeDay,ei,si)];
+      });
+    }
+  });
+  save();
+  renderContent();
+}
+
+load();
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
